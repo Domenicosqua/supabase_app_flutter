@@ -17,25 +17,28 @@ class UserProfileView extends StatefulWidget {
 
 class _UserProfileViewState extends State<UserProfileView> {
   final _formKey = GlobalKey<FormState>();
-  final _usernameController = TextEditingController();
+  final _userNameController = TextEditingController();
   DateTime? _selectedDate;
+  // inseriamo l'attributo _selectedImg per poter salvare l'immagine del profilo, si tratterà di un file
   File? _selectedFile;
 
   @override
   void dispose() {
-    _usernameController.dispose();
+    _userNameController.dispose();
     super.dispose();
   }
 
+  // recuperiamo i dati se ci sono, prima di far effettivamente partire la build della schermata!!!
   @override
   void initState() {
     super.initState();
-    final profileVM = Provider.of<ProfileViewModel>(context, listen: false);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final profileVM = Provider.of<ProfileViewModel>(context, listen: false);
       profileVM.loadUserProfile().then((_) {
         final profile = profileVM.profile;
         if (profile != null) {
-          _usernameController.text = profile.username;
+          _userNameController.text = profile.username;
           _selectedDate = profile.birthdate;
           setState(() {});
         }
@@ -43,13 +46,13 @@ class _UserProfileViewState extends State<UserProfileView> {
     });
   }
 
-  Future<void> pickImageFromGallery() async {
+  // metodo per selezionare l'immagine dalla galleria, ImagePicker mi permette di accedere alla gallery
+  Future<void> _pickImageFromGallery() async {
     final picker = ImagePicker();
     final pickedFile = await picker.pickImage(
       source: ImageSource.gallery,
       imageQuality: 80,
     );
-
     if (pickedFile != null) {
       setState(() {
         _selectedFile = File(pickedFile.path);
@@ -61,8 +64,9 @@ class _UserProfileViewState extends State<UserProfileView> {
   Widget build(BuildContext context) {
     final profileVM = Provider.of<ProfileViewModel>(context);
     final profile = profileVM.profile;
+
     return Scaffold(
-      appBar: AppBar(title: Text('Profilo Utente')),
+      appBar: AppBar(title: const Text('Profilo')),
       body: profileVM.isLoading
           ? const Center(child: CircularProgressIndicator())
           : Padding(
@@ -73,7 +77,7 @@ class _UserProfileViewState extends State<UserProfileView> {
                   children: [
                     Center(
                       child: GestureDetector(
-                        onTap: pickImageFromGallery,
+                        onTap: _pickImageFromGallery,
                         child: CircleAvatar(
                           radius: 50,
                           backgroundImage: _selectedFile != null
@@ -82,7 +86,9 @@ class _UserProfileViewState extends State<UserProfileView> {
                               ? NetworkImage(profile!.avatarUrl!)
                               : AssetImage('assets/placeholder.png')
                                     as ImageProvider,
-                          child: profile?.avatarUrl == null
+                          child:
+                              (_selectedFile == null &&
+                                  profile?.avatarUrl == null)
                               ? const Icon(Icons.person, size: 50)
                               : null,
                         ),
@@ -90,7 +96,7 @@ class _UserProfileViewState extends State<UserProfileView> {
                     ),
                     SizedBox(height: 20),
                     TextFormField(
-                      controller: _usernameController,
+                      controller: _userNameController,
                       decoration: const InputDecoration(
                         labelText: 'Username',
                         border: OutlineInputBorder(),
@@ -102,13 +108,14 @@ class _UserProfileViewState extends State<UserProfileView> {
                         return null;
                       },
                     ),
+                    SizedBox(height: 20),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('data di nascita'),
+                      title: const Text('Data di nascita'),
                       subtitle: Text(
                         _selectedDate != null
                             ? DateFormat('dd/MM/yyyy').format(_selectedDate!)
-                            : 'seleziona una data',
+                            : 'Seleziona la tua data di nascita.',
                       ),
                       trailing: const Icon(Icons.calendar_today),
                       onTap: () async {
@@ -125,16 +132,19 @@ class _UserProfileViewState extends State<UserProfileView> {
                         }
                       },
                     ),
+                    SizedBox(height: 20),
                     ElevatedButton.icon(
+                      icon: const Icon(Icons.save),
                       onPressed: () async {
                         if (_formKey.currentState!.validate() &&
                             _selectedDate != null) {
-                          final username = _usernameController.text.trim();
+                          final username = _userNameController.text.trim();
                           if (profile == null) {
-                            // crea profilo
+                            // creo un profilo se non esiste gia
                             await profileVM.createUserProfile(
                               username,
                               _selectedDate!,
+                              _selectedFile,
                             );
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -148,17 +158,21 @@ class _UserProfileViewState extends State<UserProfileView> {
                               birthdate: _selectedDate!,
                               avatarUrl: profile.avatarUrl,
                             );
-                            await profileVM.updateUserProfile(updated);
+                            await profileVM.updateUserProfile(
+                              updated,
+                              _selectedFile,
+                            );
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text('Profilo aggiornato'),
+                                content: Text(
+                                  'Profilo aggiornato con successo',
+                                ),
                               ),
                             );
                           }
                         }
                       },
-                      label: Text('Salva'),
-                      icon: Icon(Icons.save),
+                      label: const Text('Salva'),
                     ),
                   ],
                 ),

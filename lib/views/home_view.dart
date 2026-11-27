@@ -8,16 +8,32 @@ import 'package:supabase_proj/views/auth/login_view.dart';
 import 'package:supabase_proj/views/book_detail_view.dart';
 import 'package:supabase_proj/views/widgets/bottom_nav_bar.dart';
 
-class HomeView extends StatelessWidget {
+class HomeView extends StatefulWidget {
   const HomeView({super.key});
 
   @override
+  State<HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<HomeView> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<BookViewModel>().loadAllBooks();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final bookVM = Provider.of<BookViewModel>(context);
     final vm = Provider.of<AuthViewModel>(context);
+    final bookVm = Provider.of<BookViewModel>(context);
+    final books = bookVm.books;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('Supabase App'),
+        title: const Text('Home'),
         actions: [
           IconButton(
             onPressed: () async {
@@ -33,38 +49,72 @@ class HomeView extends StatelessWidget {
           ),
         ],
       ),
-      body: bookVM.books.isEmpty
-          ? Center(
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => AddBookView()),
-                  );
-                },
-                child: Text('Aggiungi un libro'),
-              ),
+      body: books.isEmpty
+          ? ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => AddBookView()),
+                );
+              },
+              child: const Text('Aggiungi nuovo libro'),
             )
-          : ListView.builder(
-              itemCount: bookVM.books.length,
-              itemBuilder: (context, index) {
-                final book = bookVM.books[index];
-                return Card(
-                  margin: EdgeInsets.all(10),
-                  child: ListTile(
-                    title: Text(book.title),
-                    subtitle: Text(book.author),
-                    onTap: () => Navigator.push(
+          : GridView.builder(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+              ),
+              itemBuilder: ((context, index) {
+                final book = books[index];
+                final images = book.images ?? [];
+                final String? imageUrl = images.isNotEmpty
+                    ? images.first.imageUrl
+                    : null;
+                return InkWell(
+                  onTap: () {
+                    Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => BookDetailView(book: book),
+                        builder: (_) => BookDetailView(book: book),
                       ),
+                    );
+                  },
+                  child: Card(
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: imageUrl != null && imageUrl.isNotEmpty
+                              ? Image.network(
+                                  imageUrl,
+                                  fit: BoxFit.cover,
+                                  width: double.infinity,
+                                )
+                              : const Icon(Icons.book),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Text(
+                            book.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 );
-              },
+              }),
+              itemCount: books.length,
             ),
       bottomNavigationBar: BottomNavBar(currentIndex: 0),
+      floatingActionButton: IconButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => AddBookView()),
+          );
+        },
+        icon: const Icon(Icons.add),
+      ),
     );
   }
 }

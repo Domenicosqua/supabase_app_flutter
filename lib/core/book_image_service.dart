@@ -6,9 +6,9 @@ class BookImageService {
 
   Future<List<BookImage>> fetchImagesFromBook(String bookId) async {
     final response = await _client
-        .from('book_images')
+        .from('book_image')
         .select()
-        .eq('id', bookId);
+        .eq('book_id', bookId);
 
     return (response as List).map((img) => BookImage.fromMap(img)).toList();
   }
@@ -17,7 +17,7 @@ class BookImageService {
     await _client.from('book_images').insert(image.toMap());
   }
 
-  Future<void> deleteBookImage(String imageId) async {
+  Future<void> deleteImage(String imageId) async {
     await _client.from('book_images').delete().eq('id', imageId);
   }
 }

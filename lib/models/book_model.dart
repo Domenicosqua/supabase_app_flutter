@@ -7,7 +7,8 @@ enum BookStatus {
   lasciato,
   nonInteressa;
 
-  //* metodo per convertire un enum in stringa compatibile con supabase
+  // metodo per convertire enum in stringa compatibile con supabase
+
   String toDbValue() {
     switch (this) {
       case BookStatus.nonLetto:
@@ -23,7 +24,6 @@ enum BookStatus {
     }
   }
 
-  //* metodo per convertire dal db all'app
   static BookStatus fromDbValue(String value) {
     switch (value) {
       case 'non_letto':
@@ -44,7 +44,7 @@ enum BookStatus {
 
 class Book {
   final String id;
-  final String user_id;
+  final String userId;
   final String title;
   final String genre;
   final String author;
@@ -52,14 +52,13 @@ class Book {
   final int rating;
   final String comment;
   final BookStatus status;
-  final DateTime created_at;
+  final DateTime createdAt;
 
-  //* lista di immagine per libro opzionale
   final List<BookImage>? images;
 
   Book({
     required this.id,
-    required this.user_id,
+    required this.userId,
     required this.title,
     required this.genre,
     required this.author,
@@ -67,14 +66,14 @@ class Book {
     required this.rating,
     required this.comment,
     required this.status,
-    required this.created_at,
+    required this.createdAt,
     this.images,
   });
 
   factory Book.fromMap(Map<String, dynamic> map, {List<BookImage>? images}) {
     return Book(
       id: map['id'],
-      user_id: map['user_id'],
+      userId: map['user_id'],
       title: map['title'],
       genre: map['genre'],
       author: map['author'],
@@ -82,7 +81,7 @@ class Book {
       rating: map['rating'],
       comment: map['comment'],
       status: BookStatus.fromDbValue(map['status']),
-      created_at: DateTime.parse(map['created_at']),
+      createdAt: DateTime.parse(map['created_at']),
       images: images ?? [],
     );
   }
@@ -90,7 +89,7 @@ class Book {
   Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'user_id': user_id,
+      'user_id': userId,
       'title': title,
       'genre': genre,
       'author': author,
@@ -98,7 +97,7 @@ class Book {
       'rating': rating,
       'comment': comment,
       'status': status.toDbValue(),
-      'created_at': created_at.toIso8601String(),
+      'created_at': createdAt.toIso8601String(),
     };
   }
 }

@@ -8,6 +8,7 @@ class BookDetailView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final images = book.images ?? [];
+
     return Scaffold(
       appBar: AppBar(title: Text(book.title)),
       body: SingleChildScrollView(
@@ -33,19 +34,19 @@ class BookDetailView extends StatelessWidget {
             else
               Container(
                 height: 200,
-                color: Colors.lightGreen,
+                color: Colors.lightGreenAccent,
                 child: const Center(child: Icon(Icons.photo, size: 40)),
               ),
 
-            Text(book.title, style: Theme.of(context).textTheme.headlineMedium),
-            Text('dell\'autore: ${book.author}'),
-            Text(book.genre),
+            Text(book.title, style: Theme.of(context).textTheme.headlineSmall),
+            Text('Autore: ${book.author}'),
+            Text('Genere: ${book.genre}'),
             Text('Pagine: ${book.pages}'),
-            Text('Stato lettura: ${book.status}'),
-            Text('Valutazione: ${book.rating}/5'),
+            Text('Stato: ${book.status.name}'),
+            Text('Valutazione ${book.rating}/5'),
             if (book.comment.isNotEmpty)
               Text(
-                'Commento: \n ${book.comment}',
+                'Commento:\n ${book.comment}',
                 style: TextStyle(fontStyle: FontStyle.italic),
               ),
           ],

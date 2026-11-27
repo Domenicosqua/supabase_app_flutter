@@ -6,6 +6,7 @@ class BottomNavBar extends StatelessWidget {
   final int currentIndex;
   const BottomNavBar({super.key, required this.currentIndex});
 
+  // creaiamo un case switch con tutte le parti tappabili della bottom app bar, i vari casi ci restituiscono la rotta di destinazione, dopo di che sfruttando Navigator andiamo alla nostra destinazione, altrimenti rimaniamo dove siamo!
   void _onTap(BuildContext context, int index) {
     if (index == currentIndex) return;
 
@@ -20,7 +21,6 @@ class BottomNavBar extends StatelessWidget {
       default:
         return;
     }
-
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => destination),

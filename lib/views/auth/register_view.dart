@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:supabase_proj/viewmodel/auth_view_model.dart';
+import 'package:provider/provider.dart';
 import 'package:supabase_proj/views/auth/login_view.dart';
 import 'package:supabase_proj/views/home_view.dart';
 
+// lo stato non viene gestito qua ma dal AuthViewModel, la ui si ricostruisce in modo automatico.
 class RegisterView extends StatelessWidget {
   const RegisterView({super.key});
 
@@ -14,29 +15,31 @@ class RegisterView extends StatelessWidget {
     final passwordController = TextEditingController();
 
     return Scaffold(
-      appBar: AppBar(title: Text('Registrazione')),
+      appBar: AppBar(title: const Text('Registrati')),
       body: vm.isLoading
           ? const Center(child: CircularProgressIndicator())
           : Padding(
-              padding: const EdgeInsetsGeometry.all(16),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  // textfield per email
+                  // textfiel for email
                   TextField(
                     controller: emailController,
                     decoration: InputDecoration(labelText: 'Email'),
                   ),
-                  // text field per password
+                  // textfiel for password
                   TextField(
                     controller: passwordController,
                     decoration: InputDecoration(labelText: 'Password'),
                   ),
+                  SizedBox(height: 20),
                   ElevatedButton(
                     onPressed: () async {
                       await vm.register(
                         emailController.text,
                         passwordController.text,
                       );
+                      // context.mounted è una best practice per evitare errori quando si naviga, si assicura che sia ancora nell'ambito del widget prima di tentare la navigazione
                       if (vm.session != null && context.mounted) {
                         Navigator.pushReplacement(
                           context,
@@ -48,12 +51,12 @@ class RegisterView extends StatelessWidget {
                   ),
                   TextButton(
                     onPressed: () {
-                      Navigator.push(
+                      Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(builder: (_) => LoginView()),
                       );
                     },
-                    child: const Text('Hai un account? Loggati'),
+                    child: const Text('Hai un account? Accedi'),
                   ),
                 ],
               ),

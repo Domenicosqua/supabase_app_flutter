@@ -11,11 +11,13 @@ class UserProfile {
     this.avatarUrl,
   });
 
-  // Metodo getter che calcola l'età attuale sulla base della data odiera e della data di nascita
+  // questo metodo getter ci permette di calcolare l'età dell'utente
+  // in base alla data di nascita e la data di oggi calcola prima la differenza e poi verifica se il compleanno
+  // dell'anno corrente è già passato o meno così da sapere se ha un anno in più o meno.
   int get age {
     final today = DateTime.now();
     int age = today.year - birthdate.year;
-    // verifichiamo se il compleanno è passato
+    // questo if ci permette di verificare se il compleanno è già passato
     if (today.month < birthdate.month ||
         (today.month == birthdate.month && today.day < birthdate.day)) {
       age--;
@@ -23,6 +25,7 @@ class UserProfile {
     return age;
   }
 
+  // adesso creiamo il metodo per trasformare un json in map di ritorno dal db
   factory UserProfile.fromMap(Map<String, dynamic> map) {
     return UserProfile(
       id: map['id'],
@@ -32,6 +35,7 @@ class UserProfile {
     );
   }
 
+  // metodo per salvare e aggiornare i dati su db, converte l'oggetto da map a json
   Map<String, dynamic> toMap() {
     return {
       'id': id,

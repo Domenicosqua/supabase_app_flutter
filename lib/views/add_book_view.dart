@@ -14,15 +14,15 @@ import 'package:uuid/uuid.dart';
 String _statusLabel(BookStatus status) {
   switch (status) {
     case BookStatus.nonLetto:
-      return 'non letto';
+      return 'Non letto';
     case BookStatus.inLettura:
-      return 'in lettura';
+      return 'In lettura';
     case BookStatus.daLeggere:
-      return 'da leggere';
+      return 'Da leggere';
     case BookStatus.lasciato:
-      return 'lasciato';
+      return 'Lasciato';
     case BookStatus.nonInteressa:
-      return 'non interessa';
+      return 'Non interessa';
   }
 }
 
@@ -42,6 +42,7 @@ class _AddBookViewState extends State<AddBookView> {
   BookStatus? _selectedStatus;
   double _rating = 3.0;
   final _commentController = TextEditingController();
+
   List<File> _selectedImages = [];
 
   @override
@@ -59,20 +60,20 @@ class _AddBookViewState extends State<AddBookView> {
       if (userId == null) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('utente non autenticato')));
+        ).showSnackBar(const SnackBar(content: Text('Utente non autenticato')));
         return;
       }
       final newBook = Book(
-        id: const Uuid().v4(), // genera un nuovo UUID
-        user_id: userId,
+        id: const Uuid().v4(),
+        userId: userId,
         title: _titleController.text.trim(),
         genre: _genreController.text.trim(),
         author: _authorController.text.trim(),
-        pages: int.tryParse(_pagesController.text.trim()) ?? 0,
+        pages: int.parse(_pagesController.text.trim()),
         rating: _rating.toInt(),
         comment: _commentController.text.trim(),
         status: _selectedStatus!,
-        created_at: DateTime.now(),
+        createdAt: DateTime.now(),
       );
 
       try {
@@ -83,6 +84,7 @@ class _AddBookViewState extends State<AddBookView> {
         if (_selectedImages.isNotEmpty) {
           final storageService = StorageService();
           final imageService = BookImageService();
+
           for (final imageFile in _selectedImages) {
             final imageUrl = await storageService.uploadImage(
               imageFile,
@@ -93,32 +95,31 @@ class _AddBookViewState extends State<AddBookView> {
               bookId: newBook.id,
               imageUrl: imageUrl,
             );
+
             await imageService.createBookImage(bookImage);
           }
         }
-        if (mounted) {
-          final messenger = ScaffoldMessenger.of(context);
+        if (context.mounted) {
           Navigator.pop(context);
-          messenger.showSnackBar(
-            const SnackBar(content: Text('Libro salvato')),
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Dati validi, possiamo andare avanti'),
+            ),
           );
         }
       } catch (e) {
-        print('Errore: $e');
-        if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('Errore nel salvataggio: $e')));
-        }
+        print('Errore nel salvataggio del libro: $e');
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Errore nel salvataggio')));
       }
     }
   }
 
-  // metodo caricamento immagini
+  // metodo per caricamento delle immagini
   Future<void> _pickMultipleImages() async {
-    final List<PlatformFile> result = await FilePicker.pickFiles(
-      type: FileType.image,
-    );
+    final result = await FilePicker.pickFiles(type: FileType.image);
     if (result.isNotEmpty) {
       setState(() {
         _selectedImages = result
@@ -132,49 +133,51 @@ class _AddBookViewState extends State<AddBookView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Form inserimento libro'), centerTitle: true),
+      appBar: AppBar(title: const Text('Inserisci libro')),
       body: Padding(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         child: Form(
           key: _formKey,
           child: ListView(
             children: [
-              // titolo
               TextFormField(
                 controller: _titleController,
                 decoration: InputDecoration(
-                  labelText: 'Titolo:',
+                  labelText: 'Titolo',
                   border: OutlineInputBorder(),
                 ),
                 validator: (value) => value == null || value.trim().isEmpty
                     ? 'Campo obbligatorio'
                     : null,
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 10),
               // autore
               TextFormField(
                 controller: _authorController,
                 decoration: InputDecoration(
-                  labelText: 'Autore:',
+                  labelText: 'Autore',
                   border: OutlineInputBorder(),
                 ),
                 validator: (value) => value == null || value.trim().isEmpty
                     ? 'Campo obbligatorio'
                     : null,
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 10),
               TextFormField(
                 controller: _genreController,
                 decoration: InputDecoration(
-                  labelText: 'Genere:',
+                  labelText: 'Genere',
                   border: OutlineInputBorder(),
                 ),
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Campo obbligatorio'
+                    : null,
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 10),
               TextFormField(
                 controller: _pagesController,
                 decoration: InputDecoration(
-                  labelText: 'Numero di Pagine',
+                  labelText: 'Numero di pagine',
                   border: OutlineInputBorder(),
                 ),
                 keyboardType: TextInputType.number,
@@ -186,7 +189,8 @@ class _AddBookViewState extends State<AddBookView> {
                   return null;
                 },
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 10),
+              // stati di lettura
               DropdownButtonFormField(
                 initialValue: _selectedStatus,
                 decoration: InputDecoration(
@@ -195,8 +199,8 @@ class _AddBookViewState extends State<AddBookView> {
                 ),
                 items: BookStatus.values.map((status) {
                   return DropdownMenuItem(
-                    child: Text(_statusLabel(status)),
                     value: status,
+                    child: Text(_statusLabel(status)),
                   );
                 }).toList(),
                 onChanged: (value) {
@@ -205,9 +209,10 @@ class _AddBookViewState extends State<AddBookView> {
                   });
                 },
                 validator: (value) =>
-                    value == null ? 'Seleziona uno stato' : null,
+                    value == null ? 'Seleziona uno stato di lettura' : null,
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 10),
+              //! rating
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -230,26 +235,26 @@ class _AddBookViewState extends State<AddBookView> {
                           },
                         ),
                       ),
-                      Text('${_rating.toStringAsFixed(0)} stelle'),
+                      Text('${_rating.toStringAsFixed(0)} ⭐️'),
                     ],
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 10),
               TextFormField(
                 controller: _commentController,
                 decoration: InputDecoration(
-                  labelText: 'Commento:',
+                  labelText: 'Inserisci un commento',
                   border: OutlineInputBorder(),
                   alignLabelWithHint: true,
                 ),
                 maxLines: 4,
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 10),
               ElevatedButton.icon(
                 onPressed: _pickMultipleImages,
-                label: Text('Scegli immagini'),
-                icon: Icon(Icons.photo_library),
+                label: const Text('Seleziona immagini'),
+                icon: const Icon(Icons.photo_library),
               ),
               if (_selectedImages.isNotEmpty)
                 Wrap(
@@ -264,11 +269,11 @@ class _AddBookViewState extends State<AddBookView> {
                     );
                   }).toList(),
                 ),
-              const SizedBox(height: 8),
+              SizedBox(height: 20),
               ElevatedButton.icon(
                 onPressed: _submitForm,
                 icon: Icon(Icons.arrow_forward),
-                label: Text('Salva'),
+                label: const Text('Inserisci'),
               ),
             ],
           ),

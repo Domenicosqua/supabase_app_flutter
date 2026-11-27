@@ -12,13 +12,12 @@ class LoginView extends StatelessWidget {
     final vm = Provider.of<AuthViewModel>(context);
     final emailController = TextEditingController();
     final passwordController = TextEditingController();
-
     return Scaffold(
-      appBar: AppBar(title: Text('Accedi')),
+      appBar: AppBar(title: const Text('Accedi')),
       body: vm.isLoading
           ? const Center(child: CircularProgressIndicator())
           : Padding(
-              padding: const EdgeInsetsGeometry.all(16),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
                   TextField(
@@ -35,18 +34,18 @@ class LoginView extends StatelessWidget {
                         emailController.text,
                         passwordController.text,
                       );
-                      if (vm.session != null) {
+                      if (vm.session != null && context.mounted) {
                         Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(builder: (_) => HomeView()),
                         );
                       }
                     },
-                    child: const Text('data'),
+                    child: const Text('Accedi'),
                   ),
                   TextButton(
                     onPressed: () {
-                      Navigator.push(
+                      Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(builder: (_) => RegisterView()),
                       );

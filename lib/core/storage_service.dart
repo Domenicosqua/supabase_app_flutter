@@ -8,15 +8,18 @@ class StorageService {
 
   final String bucket = 'media';
 
-  //* metodo caricamento immagini
+  //* metodo per il caricamento delle immagini
   Future<String> uploadImage(File imageFile, String bookId) async {
     final fileName =
-        '${DateTime.now().millisecondsSinceEpoch}_${basename(imageFile.path)}';
+        '${DateTime.now().microsecondsSinceEpoch}_${basename(imageFile.path)}';
     final filePath = '$bookId/$fileName';
 
-    await _client.storage.from(bucket).upload(filePath, imageFile);
+    final storageResponse = await _client.storage
+        .from(bucket)
+        .upload(filePath, imageFile);
 
     final publicUrl = _client.storage.from(bucket).getPublicUrl(filePath);
+
     return publicUrl;
   }
 }
