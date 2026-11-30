@@ -6,7 +6,7 @@ class BookImageService {
 
   Future<List<BookImage>> fetchImagesFromBook(String bookId) async {
     final response = await _client
-        .from('book_image')
+        .from('book_images')
         .select()
         .eq('book_id', bookId);
 

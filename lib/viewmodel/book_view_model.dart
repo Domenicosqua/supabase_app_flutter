@@ -1,6 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:supabase_proj/core/book_image_service.dart';
+
 import 'package:supabase_proj/core/book_service.dart';
+import 'package:supabase_proj/core/storage_service.dart';
+import 'package:supabase_proj/models/book_image.dart';
+
 import 'package:supabase_proj/models/book_model.dart';
+import 'package:uuid/uuid.dart';
 
 class BookViewModel extends ChangeNotifier {
   final BookService _bookService = BookService();
@@ -41,11 +49,28 @@ class BookViewModel extends ChangeNotifier {
   }
 
   // aggiungere nuovo libro
-  Future<void> addBook(Book book) async {
+  Future<void> addBook(Book book, List<File?> imageFiles) async {
     try {
       await _bookService.createBook(book);
+
+      if (imageFiles.isNotEmpty) {
+        final storageService = StorageService();
+        final imageService = BookImageService();
+
+        for (final imageFile in imageFiles) {
+          if (imageFile == null) continue;
+          final imageUrl = await storageService.uploadImage(imageFile, book.id);
+          final bookImage = BookImage(
+            id: const Uuid().v4(),
+            bookId: book.id,
+            imageUrl: imageUrl,
+          );
+
+          await imageService.createBookImage(bookImage);
+        }
+      }
       _books.insert(0, book);
-      notifyListeners();
+      await loadAllBooks();
     } catch (e) {
       print('Errore nella creazione del libro: $e');
     }

@@ -4,9 +4,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:supabase_proj/core/book_image_service.dart';
-import 'package:supabase_proj/core/storage_service.dart';
-import 'package:supabase_proj/models/book_image.dart';
 import 'package:supabase_proj/models/book_model.dart';
 import 'package:supabase_proj/viewmodel/book_view_model.dart';
 import 'package:uuid/uuid.dart';
@@ -80,25 +77,8 @@ class _AddBookViewState extends State<AddBookView> {
         await Provider.of<BookViewModel>(
           context,
           listen: false,
-        ).addBook(newBook);
-        if (_selectedImages.isNotEmpty) {
-          final storageService = StorageService();
-          final imageService = BookImageService();
+        ).addBook(newBook, _selectedImages);
 
-          for (final imageFile in _selectedImages) {
-            final imageUrl = await storageService.uploadImage(
-              imageFile,
-              newBook.id,
-            );
-            final bookImage = BookImage(
-              id: const Uuid().v4(),
-              bookId: newBook.id,
-              imageUrl: imageUrl,
-            );
-
-            await imageService.createBookImage(bookImage);
-          }
-        }
         if (context.mounted) {
           Navigator.pop(context);
 
